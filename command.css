@@ -1,0 +1,65 @@
+body{background:radial-gradient(ellipse at 20% 0%,#172632,transparent 60%),#090e14}
+#views{display:flex;flex:1;min-width:0}
+#views>.map{flex:1;min-width:0}
+#secondary{border-left:1px solid #42525d}
+#secondary canvas{pointer-events:none}
+#stage{box-shadow:0 15px 40px #0002}
+#stage .toolbar{border-bottom:1px solid #354149}
+#stage .map{background:radial-gradient(ellipse,#24434a,#0a1118 85%)}
+#cameraMode{font-size:12px;padding:5px 7px;background:#111d28e0;max-width:105px}
+#stage .shots button,#stage .zoom button{backdrop-filter:blur(10px)}
+.counter{display:none}
+.split .counter{display:block;position:absolute;z-index:3;left:12px;top:13px;font:600 13px monospace;background:#101820ed;border-left:3px solid #ff773d;border-radius:4px;padding:10px;pointer-events:none}
+#second{border-color:#5fe6cb}
+.split .shots,.split .hint,.split #two,.split #three,.split #stage .toolbar #layers{display:none}
+.split #stage .toolbar:before{content:'SYNCHRONIZED REPLAY';font:600 11px monospace;letter-spacing:1px;color:#7cdded;padding-left:18px}
+.split .legend{line-height:1.5;text-align:center}
+.actionbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.actionbar button,#analysisPanel button{font-size:13px;padding:10px 6px}
+.actionbar button:hover,.selected{background:#16404d;color:#90efff;border-color:#2e8394}
+#standard .actionbar button:last-child{background:#224657;color:#95efff}
+#director{border:1px solid #31586b;color:#defaff;padding:12px 18px;background:#102732;border-radius:12px;display:flex;gap:10px;align-items:center;position:relative;margin-top:12px;overflow:hidden}
+#director div{flex:1}#director small{display:block;text-transform:uppercase;color:#60d9f1;font:600 11px monospace;letter-spacing:1px;margin-bottom:5px}
+progress{width:100%;accent-color:#52d6f0}
+#director progress{position:absolute;left:0;bottom:0;height:4px}
+.tour main>.row:first-child,.tour nav,.tour .toolbar,.tour #stage>.controls,.tour aside button,.tour .shots,.tour .zoom{display:none}
+.tour #views{pointer-events:none}
+.tour #views .map{min-height:62vh}
+#analysisPanel td{font-size:12px}
+#analysisPanel section{padding:17px}
+#analysisPanel .eyebrow{color:#74d9e9}
+dialog{max-height:88vh}
+#body{overflow-wrap:anywhere}
+#body table{font-variant-numeric:tabular-nums}
+#body h2{margin-top:12px}
+#graph text{fill:#203b46}
+#stage .tabs{background:transparent}
+#clock,.stats b{font-variant-numeric:tabular-nums}
+#stage .tabs .on{box-shadow:inset 0 -2px #60d5ef}
+#stage #three.on,#stage #two.on{box-shadow:none}
+header nav{gap:clamp(10px,2vw,32px)}
+@media(max-width:1100px){header{gap:14px}header nav{gap:12px}#views .shots{flex-wrap:wrap;max-width:85%}}
+@media(max-width:760px){.split #views{flex-direction:column}.split #views>.map{min-height:60vw}.tour #views .map{min-height:60vw}#director{flex-wrap:wrap}#director div{flex-basis:100%}#director button{padding:6px 9px}.shots #cameraMode{font-size:10px}.shots{gap:3px}#views .map{min-height:85vw}#stage .toolbar{flex-wrap:wrap}#body{overflow:auto}#body a{display:inline-block;margin:6px 0}}
+#stage #shots{position:static;display:flex;align-items:center;justify-content:center;padding:7px 8px;background:#111a21;gap:6px;flex-wrap:wrap}
+#stage #shots[hidden],.tour #stage #shots,.split #stage #shots,.split .dimensional .hint{display:none!important}
+#stage #shots button,#stage #shots select{font-size:12px;padding:6px 10px}
+#stage #shots .selected{background:#185565}
+.areaChart{width:100%;grid-column:1/-1;max-height:34px}
+#stage .map{min-height:clamp(360px,51vh,760px)}
+#secondary #other{cursor:default}
+#stage .counter{top:9px}
+@media(max-width:760px){#stage #shots button,#stage #shots select{font-size:10px;padding:6px}.split #views .map{min-height:66vw}#stage .map{min-height:82vw}.tour #views .map{min-height:75vw}}
+@media(max-height:830px) and (min-width:951px){header{height:54px}main{padding-top:10px}.layout{margin-top:10px}h1{font-size:23px}section{padding:11px 14px}.unit{padding:4px 0}.stats{margin-top:8px}.stats div{padding:6px}.stats b{font-size:19px}.areaChart{max-height:26px}#stage .map{min-height:44vh}.tabs{padding:6px}.controls{padding:9px}}
+@media(max-width:600px){
+ header nav{white-space:normal;overflow:visible;flex-wrap:wrap;height:auto;gap:3px 15px;padding-bottom:8px}
+ header nav button,header nav a{font-size:12px;min-height:30px}
+ main>.row .controls{width:100%;justify-content:space-between}
+ main>.row .controls>*{font-size:12px;padding:9px 7px;min-width:0}
+ #stage .toolbar{gap:0}
+ #stage .tabs{padding:4px;gap:0}
+ #stage #shots{gap:4px;padding:5px}
+ #stage #shots button,#stage #shots select{padding:5px}
+ #director{gap:5px}
+ .tour header{padding-bottom:8px}
+}
+.tour .dimensional .hint{display:none}

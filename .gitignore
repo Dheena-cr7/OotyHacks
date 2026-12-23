@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+.pytest_cache/
+qa-*/
+test-results/
+playwright-report/
+*.zip
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.png
+!elevation.png
+!v4-*.png

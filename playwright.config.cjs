@@ -1,0 +1,1 @@
+module.exports={testMatch:'fireline.spec.cjs',webServer:{command:'python -m uvicorn server:app --host 127.0.0.1 --port 8731',url:'http://127.0.0.1:8731/api/health',timeout:60000},workers:1,timeout:110000,use:{channel:'chrome',headless:true,viewport:{width:1440,height:960},launchOptions:{args:['--enable-unsafe-swiftshader']}}}

@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "@mapbox/vector-tile": "^2.0.5",
+    "@playwright/test": "^1.66.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "pbf": "^4.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  },
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run math.test.ts",
+    "browser": "playwright test"
+  }
+}
