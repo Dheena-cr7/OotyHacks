@@ -59,3 +59,100 @@ body.publicMode .layout{grid-template-columns:1fr}
 }
 @media(max-width:600px){.charts,.formgrid{grid-template-columns:1fr}.replay canvas{width:100%}.hero button{padding:11px 12px;font-size:13px}.welcome{padding:5vw}.heroFoot{gap:15px}.heroFoot small{font-size:11px}.dialogTop{top:-14px}.nextDialog table{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.rail svg{flex:none;color:#93b1c1}
+.rail>*{position:relative;border-radius:7px}
+.rail>:is(:hover,:focus-visible,[aria-pressed=true]) svg{color:#82eddf}
+.rail [title="Benchmark"],.rail [title="Historical replay"]{margin-bottom:17px}
+.rail :is([title="Benchmark"],[title="Historical replay"])::after{content:"";position:absolute;inset:auto 10px -9px;height:1px;background:#25333f}
+:where(button,a,select,input):focus-visible{outline:2px solid #88eee2;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ .rail>*,.rail svg,nav button,.tabs button{transition:background-color .16s,color .16s,box-shadow .2s,border-color .16s}
+ dialog[open]{animation:panelIn .21s cubic-bezier(.2,.8,.3,1)}
+ dialog[open]::backdrop{animation:shadeIn .18s ease-out}
+ @keyframes panelIn{from{opacity:0;translate:0 8px}}
+ @keyframes shadeIn{from{opacity:0}}
+}
+
+/* Command centre hierarchy and playback */
+main:has(#stage) > .row {margin-bottom:16px}
+main:has(#stage) h1 {letter-spacing:-.035em;line-height:1.15}
+#stage,#standard {border-color:#30404c;box-shadow:0 8px 24px #02080e26}
+#stage .toolbar {background:#111d27;border-bottom:1px solid #2b3945}
+#stage .tabs button.on,#shots button:hover {background:#234343;color:#a2fff0}
+#stage>.controls {background:#101b25;border-top:1px solid #30404c}
+#clock,#stats,.unit {font-variant-numeric:tabular-nums}
+#standard .unit {border-bottom:1px solid #ffffff0d}
+#standard .unit:last-child {border:0}
+#standard #stats>div {border:1px solid #ffffff0b;border-radius:8px}
+#shots button,#shots select {min-height:32px}
+@media(min-width:1251px){
+ body:not(.compact) .rail>* {padding-inline:14px;gap:12px;font-size:14px}
+ .rail button:first-child {color:#98aebb;font-size:12px;letter-spacing:.05em}
+}
+@media(max-width:950px){
+ header nav,.rail,#shots {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#38505e transparent}
+ header nav>*,.rail>*,#shots>* {flex:none;white-space:nowrap}
+ header nav {padding-bottom:0}
+ header nav>* {min-height:40px}
+ .rail [title="Benchmark"],.rail [title="Historical replay"] {margin-bottom:0}
+ .rail :is([title="Benchmark"],[title="Historical replay"])::after {display:none}
+ .rail {border-bottom:1px solid #293743}
+ #shots {justify-content:flex-start;padding:7px}
+}
+@media(max-width:600px){
+ main:has(#stage) {padding-top:12px}
+ main:has(#stage)>.row {margin-bottom:10px;gap:8px}
+ main:has(#stage)>.row .eyebrow {display:none}
+ #stage .toolbar {flex-wrap:nowrap;gap:2px}
+ #stage #layers {min-width:0;overflow-x:auto;justify-content:flex-start}
+ #layers button {flex:none;min-height:36px}
+ #stage .toolbar>.tabs:last-child {flex:none;border-left:1px solid #30404c}
+ #stage>.controls {padding:8px;gap:6px;order:1}
+ #stage>.controls button,#speed {min-height:38px;padding:6px 10px}
+ #stage #play {min-width:82px}
+ #stage #time {order:1;flex:1 0 95%;margin:0}
+ #clock {margin-left:auto}
+}
+@media(max-width:950px){
+ #stage>.controls {order:1}
+ #stage #shots {order:3}
+ #stage #legend {order:2}
+}
+
+/* Analysis workspace */
+dialog.nextDialog {
+ --gutter:clamp(14px,3vw,28px);
+ padding:0 var(--gutter) var(--gutter);
+ max-height:90dvh;overscroll-behavior:contain;
+ border:1px solid #394955;border-radius:16px;background:#141e26;
+ box-shadow:0 24px 80px #0008;scroll-padding-top:80px;
+}
+.nextDialog .dialogTop {
+ top:0;margin:0 calc(-1 * var(--gutter)) 20px;
+ padding:12px var(--gutter);background:#141e26;
+}
+.dialogTop h2 {margin:0;font-size:clamp(19px,3vw,24px);letter-spacing:-.025em}
+.nextDialog .dialogTop button {width:40px;height:40px;border-radius:50%;padding:0}
+.nextDialog p {line-height:1.6;color:#c7d4de;font-size:14px}
+.nextDialog .buttons {gap:7px}
+.nextDialog :is(button,a,.file) {min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.nextDialog :is(.quad,.charts,.formgrid)>* {min-width:0;border:1px solid #2c404e;overflow-wrap:anywhere}
+.nextDialog .quad>div {background:#1b2c37;color:#becfd9;font-size:13px}
+.nextDialog .quad b {color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.nextDialog .charts h3 {margin:0 0 12px;font-size:16px}
+.nextDialog svg {max-width:100%}
+.nextDialog :focus-visible,.rail :focus-visible {outline:2px solid #ffc584;outline-offset:2px}
+@media(max-width:600px){
+ dialog.nextDialog {width:96vw;max-height:94dvh}
+ .nextDialog :is(.quad,.charts,.formgrid){gap:8px}
+ .nextDialog .quad>div {padding:10px}
+ .nextDialog .quad b {font-size:17px}
+ .nextDialog .buttons>* {flex-grow:1}
+ .nextDialog .buttons input:not([type=range]) {flex-basis:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .nextDialog :is(button,a),.rail :is(button,a){transition:background-color .16s,color .16s,border-color .16s}
+ .nextDialog .charts {animation:analysisReveal .2s ease-out}
+ @keyframes analysisReveal {from{opacity:.4;transform:translateY(4px)}}
+}

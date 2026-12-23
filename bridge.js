@@ -41,7 +41,7 @@ function applySettings(values,reduced){
  setup()
  if(reduced&&frame){outage=true;inspect('')}
 }
-window.fireline={configuration,applySettings,geographic,validation,archiveData,panorama,answerRequest,
+window.fireline={validationPredictions,compare,configuration,applySettings,geographic,validation,archiveData,panorama,answerRequest,
  data:D,cover:twinCover,home:single,lab,report,compare,models,showDemo:startDemo,stop:()=>seek(step),play:toggle,
  scenario:()=>opts.key,forecast:()=>!!frame,
  setOutage:()=>inspect('feed0.25'), getSettings:()=>({...environment,...opts}),
@@ -53,6 +53,7 @@ window.fireline={configuration,applySettings,geographic,validation,archiveData,p
   if(!land[v.settings.start]?.[3])throw Error('Invalid start cell.')
   $('scenario').value=v.settings.key;applySettings(v.settings,!!v.reduced)
  }}
-if(params.has('blackout'))evidence()
+if(params.has('benchmark'))compare()
+else if(params.has('blackout'))evidence()
 if(params.has('demo'))startDemo()
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})

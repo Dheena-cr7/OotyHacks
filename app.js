@@ -1,7 +1,7 @@
 let outage=false
 function probabilities(){return outage&&layer>1?frame.outage:frame.p}
 let view,spatial,split=false,twin,baseline=0,extra="",demo=null
-function dimension(on){spatial=on&&!!view;if(split)single();draw()}
+function dimension(on){if(on!==spatial)revealScene();spatial=on&&!!view;if(split)single();draw()}
 function lens(f){if(spatial)view.zoom(f);else zoom(f)}
 const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d'),names=['Unassisted','Nearest first','Risk priority'],cell=i=>'C'+String(i).padStart(4,'0'),pct=p=>Math.round(p*100)+'%',km=m=>(m/1000).toFixed(1),mins=t=>String(Math.floor(t/6)).padStart(2,'0')+':'+String(t%6*10).padStart(2,'0')
 let opts={...environment,mode:2,seed:7,start:D.start,count:6,gust:1},runs,run,step=0,timer,layer=0,frame,scale=1,cx=32,cy=32,size,left,mapTop
@@ -54,7 +54,13 @@ function toggle(){if(layer>1){layer=0;extra=""}
  advance();$('play').textContent='Ⅱ Pause';seek(step,true)
 }
 function zoom(f){scale=f?Math.max(1,Math.min(5,scale*f)):1;if(scale===1)cx=cy=32;draw()}
-function change(k){if(k<2)outage=false;if(split)single();extra="";layer=k;if(k>1)seek(0);else draw()}
+let sceneMotion
+function revealScene(){
+ sceneMotion?.cancel()
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ sceneMotion=$('views').animate?.([{opacity:.72,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:230,easing:'cubic-bezier(.22,.8,.32,1)'})
+}
+function change(k){if(k!==layer||extra)revealScene();if(k<2)outage=false;if(split)single();extra="";layer=k;if(k>1)seek(0);else draw()}
 function draw(){
  const accessible=document.body.classList.contains('accessible')
  const colors=['#ff5622','#855f4a','#26cfa4','#55baff']
@@ -105,7 +111,14 @@ function draw(){
  c.font='bold 12px Segoe UI';c.fillStyle='white';c.fillText(u.id,x-8,Math.min(H-11,Math.max(19,y+4)))
  }}
 }
- $('layers').innerHTML=(frame?['Fire','Risk','Active','Affected','+30m','+60m']:['Fire','Risk']).map((v,i)=>'<button class="'+(layer===i?'on':'')+'" onclick="change('+i+')">'+v+'</button>').join('')
+ const tabs=$('layers')
+ if(tabs.childElementCount!==(frame?6:2)) tabs.innerHTML=(frame?['Fire','Risk','Active','Affected','+30m','+60m']:['Fire','Risk']).map((v,i)=>'<button class="'+(layer===i?'on':'')+'" onclick="change('+i+')">'+v+'</button>').join('')
+ Array.from(tabs.children).forEach((button,i)=>{
+  if(button.getAttribute('aria-pressed')!==String(layer===i)){
+   button.classList.toggle('on',layer===i)
+   button.setAttribute('aria-pressed',String(layer===i))
+  }
+ })
  $('legend').innerHTML=layer?(layer===1?'Next step · before response':'At cutoff · '+['Active','Affected','New in 30 min','New in 60 min'][layer-2])+' &nbsp; 0% <span style="width:70px;height:9px;background:linear-gradient(90deg,#385345,gold,red)"></span> 100%':['Burning','Burned','Treated','Unit'].map((v,i)=>'<span><i style="background:'+colors[i]+'"></i>'+v+'</span>').join('')
  if(window.updatePanel)updatePanel()
  if(accessible&&layer&&!extra){let ramp=$('legend').querySelector('span');if(ramp)ramp.style.background='linear-gradient(90deg,#051f4b,#20d9c1,#ffe384)'}
@@ -121,7 +134,7 @@ canvas.onmouseleave=()=>$('tip').style.display='none'
 window.onresize=draw
 function show(title,html){if(demo&&!demo.paused)pauseDemo();seek(step);$('title').textContent=title;$('body').innerHTML=html;$('modal').showModal()}
 function table(rows){return '<table>'+rows.map((r,i)=>'<tr>'+r.map(v=>i?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table>'}
-function download(url,name){return '<a download href="'+url+'">'+name+' ↓</a>'}
+function download(url,name,filename=''){return '<a download="'+filename+'" href="'+url+'">'+name+' ↓</a>'}
 function explainRisk(){
  const s=run[step],j=s.peak
  if(!s.exposure.length)return show('Next 10 minutes','<p>No exposed unburned neighbours at this step.</p>')
@@ -137,7 +150,7 @@ function compare(){
  let end=runs.map(a=>a.at(-1)),max=Math.max(...end.map(s=>s.t),1),peak=Math.max(...end.map(s=>s.area),1),colors=['#74827f','#ed581d','#00876a']
  let rows=[['Strategy','Affected ha','Extinction min','Treated','Travel km'],...end.map((s,i)=>[names[i],s.area,s.active?'Unresolved':s.t*10,s.used,km(s.travel)])]
  let diff=end[1].area-end[2].area
- show('Strategy comparison','<p>'+opts.key+' · Seed '+opts.seed+' · Same weather, ignition state and random draws</p>'+table(rows)+'<h2>'+Math.abs(diff)+' ha '+(diff>=0?'less':'more')+' affected with risk priority vs nearest first</h2><p>Area includes previously affected cells. Extinction includes natural burnout.</p><br><svg viewBox="0 0 600 180" id=graph>'+runs.map((a,i)=>'<polyline fill="none" stroke="'+colors[i]+'" stroke-width="3" points="'+a.map(s=>(45+s.t/max*540)+','+(152-s.area/peak*134)).join(' ')+'"/>').join('')+'<g font-size="11"><text x="4" y="16">'+peak+'</text><text x="5" y="150">0 ha</text><text x="45" y="170">0 min</text><text x="530" y="170">'+max*10+' min</text></g></svg><p>'+names.map((n,i)=>'<i style="background:'+colors[i]+'"></i>'+n).join(' &nbsp; ')+'</p><br><div class=row>'+download('data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n')),'Results CSV')+'<button onclick="report()">Report ↓</button><button class=dark onclick="settings()">Change strategy</button></div>')
+ show('Strategy comparison','<p>'+opts.key+' · Seed '+opts.seed+' · Same weather, ignition state and random draws</p>'+table(rows)+'<h2>'+Math.abs(diff)+' ha '+(diff>=0?'less':'more')+' affected with risk priority vs nearest first</h2><p>Area includes previously affected cells. Extinction includes natural burnout.</p><br><svg viewBox="0 0 600 180" id=graph>'+runs.map((a,i)=>'<polyline fill="none" stroke="'+colors[i]+'" stroke-width="3" points="'+a.map(s=>(45+s.t/max*540)+','+(152-s.area/peak*134)).join(' ')+'"/>').join('')+'<g font-size="11"><text x="4" y="16">'+peak+'</text><text x="5" y="150">0 ha</text><text x="45" y="170">0 min</text><text x="530" y="170">'+max*10+' min</text></g></svg><p>'+names.map((n,i)=>'<i style="background:'+colors[i]+'"></i>'+n).join(' &nbsp; ')+'</p><br><div class=row>'+download('data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n')),'Results CSV','AgniVanam-results.csv')+'<button onclick="report()">Report ↓</button><button class=dark onclick="settings()">Change strategy</button></div>')
 }
 function blackout(){if(geographic){location.href='index.html?open=1&blackout=1';return}
  if(!frame){$('scenario').value=geographic?'Core':'BLIND02-30';setup()}

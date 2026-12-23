@@ -5,6 +5,7 @@ const fmt=u=>u.active?'Unresolved':u.t*10+' min'
 const badge=(label,value)=>'<div><small>'+label+'</small><b>'+value+'</b></div>'
 const action=(name,fn)=>'<button onclick="'+fn+'">'+name+'</button>'
 function single(){
+ revealScene()
  if(split){
   split=false;document.body.classList.remove('split')
   twin?.display(false);$('secondary').hidden=true
@@ -13,6 +14,7 @@ function single(){
  outage=false;extra='';layer=0;seek(step)
 }
 function parallel(mode=0){
+ revealScene()
  if(!view){compare();return}
  if(!twin)twin=createScene($('secondary'),$('other'))
  if(!twin){compare();return}
@@ -24,6 +26,7 @@ function parallel(mode=0){
  view.zoom(0);seek(0)
 }
 function inspect(kind){
+ revealScene()
  if(split)single()
  if(!frame){$('scenario').value='BLIND02-30';setup()}
  if(kind==='truth'&&!frame.truth)return

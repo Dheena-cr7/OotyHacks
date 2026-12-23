@@ -8,6 +8,7 @@ const origin=[axis('x',143),axis('y',102)]
 const pixel=(x,z)=>Math.round(origin[1]+(z-31.5)*spacing)*256+Math.round(origin[0]+(x-31.5)*spacing)
 const pixelWorld=([a,b])=>[(a-.5-origin[0])/spacing+31.5,(b-.5-origin[1])/spacing+31.5]
 const twinCover=[]
+const validationPredictions=D.frames['CAL01-66'].p
 if(geographic){
  const data=region.weather
  D.frames={}

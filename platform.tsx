@@ -65,13 +65,14 @@ function Science(){
  const canvas=ref<HTMLCanvasElement>(null)
  effect(()=>{
  const c=canvas.current!.getContext('2d')!
- api.data.frames['CAL01-66'].p.forEach((row:number[],i:number)=>{
+ api.validationPredictions.forEach((row:number[],i:number)=>{
  let err=row[j]-v.labels[i]
  c.fillStyle=err>0?'rgba(255,128,64,'+Math.abs(err)+')':'rgba(49,210,255,'+Math.abs(err)+')'
  c.clearRect(i%64,i>>6,1,1);c.fillRect(i%64,i>>6,1,1)
  })
  },[target])
  return <><div className="buttons">{Object.keys(api.validation).map((k,i)=><button key={k} className={target===k?'hot':''} onClick={()=>pick(k)}>{['Active','Affected','New +30 min','New +60 min'][i]}</button>)}</div>
+ {api.geographic&&<p>These results measure performance on the Wind Shift benchmark. Accuracy on Ooty terrain remains unverified.</p>}
  <p>Holdout CAL01 step 66 · 4,096 cells. Earlier steps train the models. This is one simulated trajectory.</p>
  <table><thead><tr><th>Classifier</th><th>ROC AUC ↑</th><th>Avg precision ↑</th><th>Brier ↓</th></tr></thead><tbody>{[['Gradient boosting',api.data.metrics[target]],['Logistic regression',api.data.reference[target]],['XGBoost',v.xgb]].map(([n,r])=><tr key={n}><td>{n}</td>{r.map((a:number,i:number)=><td key={i}>{a}</td>)}</tr>)}</tbody></table>
  <div className="charts"><Chart name="Observed vs predicted probability" data={v.cal} diag/><Chart name="Precision vs recall" data={v.curve}/></div>
@@ -110,6 +111,10 @@ function Replay(){
  <div className="buttons"><button className="hot" onClick={()=>{if(hour===191)set(0);play(!running)}}>{running?'Pause':'▶ Replay'}</button><input aria-label="UTC hour" type="range" max={191} value={hour} onChange={e=>set(+e.target.value)}/><a download href="thermal-region.csv">Source CSV</a></div>
  <p>This regional check uses observed cells only. It does not score the synthetic spread model. Weather is for one location. Coastline © Natural Earth.</p></>
 }
+const railPaths=["M3 4h18v16H3zM9 4v16","M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0","M2 20L10 4l5 10 3-5 5 11ZM7 10l3 2 3-2","M3 20V4M3 20h18M8 16v-5m5 5V5m5 11V8","M8 3h8M10 3v6L4 20h16L14 9V3M8 14h8","M3 4h18v13H9l-6 4ZM8 9h8m-8 4h5","M4 3h16v18H4zM8 12l3 3 5-6","M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v6l4 2","M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20v20","M3 6Q12 0 21 6V18Q12 24 3 18ZM3 6Q12 12 21 6M3 12Q12 18 21 12"]
+function railIcon(index:number){
+ return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={railPaths[index]}/></svg>
+}
 const panels:any={'What-if lab':WhatIf,'Copilot':Copilot,'Model validation':Science,'Historical replay':Replay}
 function Platform(){
  const [intro,setIntro]=state(!location.search&&!location.hash),[publicMode,setPublic]=state(url.has('public')),[panel,open]=state(''),[collapse,fold]=state(false),[color,contrast]=state(false),[brief,update]=state(api.getProfile())
@@ -121,13 +126,13 @@ function Platform(){
  if(intro)return <Intro launch={launch}/>
  const Panel=panels[panel]
  return <>
- <aside className="rail"><button title="Collapse navigation" onClick={()=>fold(!collapse)}>☰ <span>Workspace</span></button>
- <button title="Change mode" onClick={()=>setPublic(!publicMode)}>◎ <span>{publicMode?'Professional':'Public explorer'}</span></button>
- <a title="Ooty twin" href="index.html?region=ooty">△ <span>Ooty twin</span></a>
- <a title="Benchmark" href="index.html?open=1">◈ <span>Benchmark</span></a>
- {Object.keys(panels).filter(n=>!publicMode||['Copilot','Historical replay'].includes(n)).map((k,i)=><button key={k} title={k} onClick={()=>open(k)}>{['⊕','✧','▥','◷'][i]} <span>{k}</span></button>)}
- <button title="High contrast" aria-pressed={color} onClick={()=>contrast(!color)}>◐ <span>Blue / amber</span></button>
- <button title="About this data" onClick={()=>open('About the data')}>ⓘ <span>Data sources</span></button>
+ <aside className="rail"><button title="Collapse navigation" onClick={()=>fold(!collapse)}>{railIcon(0)} <span>Workspace</span></button>
+ <button title="Change mode" onClick={()=>setPublic(!publicMode)}>{railIcon(1)} <span>{publicMode?'Professional':'Public explorer'}</span></button>
+ <a title="Ooty twin" href="index.html?region=ooty">{railIcon(2)} <span>Ooty twin</span></a>
+ <a title="Benchmark" href="index.html?open=1&benchmark=1" onClick={e=>{if(!api.geographic&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();api.compare()}}}>{railIcon(3)} <span>Benchmark</span></a>
+ {Object.keys(panels).filter(n=>!publicMode||['Copilot','Historical replay'].includes(n)).map(k=><button key={k} title={k} onClick={()=>open(k)}>{railIcon(4+Object.keys(panels).indexOf(k))} <span>{k}</span></button>)}
+ <button title="High contrast" aria-pressed={color} onClick={()=>contrast(!color)}>{railIcon(8)} <span>Blue / amber</span></button>
+ <button title="About this data" onClick={()=>open('About the data')}>{railIcon(9)} <span>Data sources</span></button>
  </aside>
  {publicMode&&<div className="publicCard"><b>Explorer · {brief.active} burning cells · {brief.area} hectares affected</b><p>Press Play to follow a hypothetical fire. Each square covers one hectare. Orange shows burning cells. Blue tags identify simulated crews. This is not a live alert.</p></div>}
  <dialog className="nextDialog" ref={dialog} onCancel={()=>open('')}><div className="dialogTop"><h2>{panel}</h2><button aria-label="Close" onClick={()=>open('')}>✕</button></div>

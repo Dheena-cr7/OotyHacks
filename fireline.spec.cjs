@@ -48,3 +48,62 @@ test('install cache, reload offline and jump through jury demo',async({page:p,co
  await p.evaluate(()=>{for(let i=0;i<8;i++)cue(1)})
  await expect(p.locator('#modal')).toContainText('1486')
 })
+test('Benchmark shows strategy results locally and from Ooty',async({page:p})=>{
+ for(const query of ['?open=1','?open=1&region=ooty']){
+  await p.goto(url+query)
+  await p.getByTitle('Benchmark',{exact:true}).click()
+  await expect(p.locator('#modal')).toContainText('Strategy comparison')
+  await expect(p.locator('#modal #graph polyline')).toHaveCount(3)
+  await expect(p.getByText('Results CSV ↓',{exact:true})).toBeVisible()
+ }
+})
+
+test('Ooty Twin opens model validation and updates spatial error',async({page})=>{
+ await page.goto(url+'?region=ooty')
+ await page.getByTitle('Model validation').click()
+ const dialog=page.locator('dialog.nextDialog')
+ await expect(dialog.getByText('Gradient boosting')).toBeVisible()
+ const map=()=>dialog.locator('canvas').evaluate(c=>c.toDataURL())
+ const initial=await map()
+ await dialog.getByText('New +60 min').click()
+ await expect.poll(map).not.toBe(initial)
+})
+test('Map controls, scenario round trip and offline answers',async({page:p})=>{
+ await p.goto(url+'?open=1')
+ const click=name=>p.getByText(name,{exact:true}).filter({visible:true}).first().click({timeout:5000})
+ const open=name=>p.getByTitle(name,{exact:true}).click()
+ for(const name of ['Risk','Active','Affected','+30m','+60m','Fire','Overhead','Fire front','Overview','2D','3D']) await click(name)
+ await open('Advance ten minutes')
+ await open('Restart')
+ await open('What-if lab')
+ const d=p.locator('dialog.nextDialog')
+ await click('Defaults')
+ const [file]=await Promise.all([p.waitForEvent('download'),click('Save JSON')])
+ const json=require('fs').readFileSync(await file.path())
+ expect(JSON.parse(json).settings).toBeTruthy()
+ await d.locator('input[type=file]').setInputFiles({name:'scenario.json',mimeType:'application/json',buffer:json})
+ await expect(d).toBeHidden()
+ await open('What-if lab')
+ await click('Apply & restart')
+ await expect(d).toBeHidden()
+ await open('Copilot')
+ for(const q of ['Next risk','Weather','Status','Compare strategies','Why U3?','What if we have 3 units?']){
+  await d.getByRole('button',{name:q,exact:true}).click()
+  await expect(d.locator('.answer b').last()).toHaveText(q)
+  await expect(d.locator('.answer p').last()).toHaveText(/\S+/)
+ }
+ await d.getByLabel('Simulation question').fill('weather')
+ await click('Ask →')
+ await expect(d.locator('.answer b').last()).toHaveText('weather')
+ expect(errors).toEqual([])
+})
+test('Benchmark exports usable CSV and HTML',async({page:p})=>{
+ await p.goto(url+'?open=1')
+ await p.getByTitle('Benchmark',{exact:true}).click()
+ for(const [label,pattern] of [['Results CSV ↓',/,.+\n/],['Report ↓',/<table/]]){
+  const [file]=await Promise.all([p.waitForEvent('download',{timeout:8000}),p.getByText(label,{exact:true}).click()])
+  if(label.startsWith('Results')) expect(file.suggestedFilename()).toBe('AgniVanam-results.csv')
+  expect(require('fs').readFileSync(await file.path(),'utf8')).toMatch(pattern)
+ }
+ expect(errors).toEqual([])
+})
