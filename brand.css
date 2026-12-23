@@ -1,0 +1,9 @@
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+html body,body button,body select,body input{font-family:Inter,sans-serif}
+body .hero .hot{background:#ff5c1a;color:#080a0c}
+body .brandline strong,body strong:has(img[src="icon.svg"]),body h1,body h2,body .hero h1{font-family:"Space Grotesk",sans-serif}
+body strong:has(img[src="icon.svg"]){display:inline-flex;align-items:center;gap:9px;letter-spacing:-.025em;text-transform:none;white-space:nowrap}
+body .hero h1{font-size:clamp(32px,5.8vw,92px)}
+body .hero h1 em{color:#22c55e}
+body .brandline strong img{filter:drop-shadow(0 0 10px #ff5c1a38)}

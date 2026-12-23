@@ -1,4 +1,4 @@
-const CACHE='fireline-4.0.2'
+const CACHE='agnivanam-4.0.4'
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const list=await (await fetch('assets.txt',{cache:'no-store'})).text()
  const cache=await caches.open(CACHE)
@@ -6,7 +6,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- for(const k of await caches.keys())if(k.startsWith('fireline-')&&k!==CACHE)await caches.delete(k)
+ for(const k of await caches.keys())if((k.startsWith('fireline-')||k.startsWith('unburn-')||k.startsWith('agnivanam-'))&&k!==CACHE)await caches.delete(k)
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{

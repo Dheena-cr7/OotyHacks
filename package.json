@@ -15,5 +15,9 @@
     "build": "vite build",
     "test": "vitest run math.test.ts",
     "browser": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1"
   }
 }

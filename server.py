@@ -3,7 +3,7 @@ import csv,os,json,math
 from fastapi import FastAPI,HTTPException,Query
 from fastapi.responses import FileResponse
 root=Path(__file__).parent
-app=FastAPI(title='Fireline local data service',version='4.0')
+app=FastAPI(title='AgniVanam local data service',version='4.0')
 assets=set((root/'assets.txt').read_text().split())
 def data(file):
  return json.loads((root/file).read_text().split('=',1)[1].rstrip(';\n '))

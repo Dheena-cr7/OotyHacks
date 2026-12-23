@@ -1,10 +1,15 @@
-# Fireline 4 · Field guide
+# AgniVanam — AI-Powered Wildfire Prediction and Autonomous Containment Digital Twin
+
+**Predict the fire. Protect the future.**
+
+Ooty Hacks 2026 | Mission 01 — The Fireline
+
 
 ## Start here
 
 Extract the complete ZIP. Open index.html in current desktop Chrome or Edge. No npm, server, account or network is needed to run the compiled application. Enable hardware acceleration for the 3D views. The 2D benchmark remains available without WebGL. The opening panoramic landscape is an artistic rendering of the Ooty DEM with simulated vegetation, weathering and an invented fire. It does not show a current event.
 
-1. Choose Jury demo for the guided two-minute synthetic exercise or Launch workspace for manual control. The Public explorer simplifies the controls. Click the Fireline wordmark to reopen the introduction.
+1. Choose Jury demo for the guided two-minute synthetic exercise or Launch workspace for manual control. The Public explorer simplifies the controls. Click the AgniVanam wordmark to reopen the introduction.
 2. Open Parallel universe. Compare the same seeds and move the shared timeline. Choose Intelligence for Monte Carlo, dispatch rationale and downloadable results.
 3. Open Blackout, choose Hide 75%, then Reconstruct. The outage model reuses trained classifiers with reduced recent thermal input. Select CAL01 test to inspect labelled truth. In Model validation, compare four targets, precision-recall and calibration curves, confusion counts, spatial errors and grouped feature importance.
 4. Open What-if lab. The sliders change wind direction relative to the starting vector, wind magnitude, temperature, relative humidity, fuel, moisture, rainfall, response delay and fleet size. A dedicated worker calculates paired previews. Apply reruns the simulation. Save JSON stores settings, not personal data. Restore in the same geographic window. The optional sensor selector changes only the reconstruction layer.
@@ -53,7 +58,7 @@ For the optional PostGIS deployment, set FIRELINE_DB_PASSWORD to a strong URL-sa
 
 ---
 
-# FIRELINE | Ooty Hacks PS1
+# AgniVanam | Ooty Hacks PS1
 
 ## Run offline
 

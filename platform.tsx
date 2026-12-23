@@ -15,9 +15,9 @@ function Intro({launch}:any){
  effect(()=>api.panorama(canvas.current),[])
  return <div className="welcome">
  <canvas ref={canvas}/><div className="veil"/>
- <div className="brandline"><strong>◈ &nbsp; FIRELINE</strong><button onClick={()=>launch('pro')}>Skip introduction ↗</button></div>
+ <div className="brandline"><strong><img src="icon.svg" width="32" height="36" alt=""/> AgniVanam</strong><button onClick={()=>launch('pro')}>Skip introduction ↗</button></div>
  <div className="hero"><div className="kicker">NILGIRIS, INDIA &nbsp; / &nbsp; WILDFIRE INTELLIGENCE</div>
- <h1>Before the fire<br/>becomes a <em>disaster.</em></h1>
+ <h1>Predict the fire.<br/><em>Protect the future.</em></h1>
  <p>Explore the hills of Ooty. Watch a simulated wildfire unfold. Compare what happens when response teams change course.</p>
  <div className="buttons"><button className="hot" onClick={()=>launch('pro')}>Launch workspace &nbsp; ↗</button><button onClick={()=>launch('demo')}>▷ &nbsp; Jury demo</button><button onClick={()=>launch('public')}>Public explorer</button></div>
  </div>
