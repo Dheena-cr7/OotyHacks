@@ -1,4 +1,4 @@
-const CACHE='agnivanam-4.0.4'
+const CACHE='agnivanam-4.0.5'
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const list=await (await fetch('assets.txt',{cache:'no-store'})).text()
  const cache=await caches.open(CACHE)

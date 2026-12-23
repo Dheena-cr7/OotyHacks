@@ -99,6 +99,25 @@ function createScene(host=document.querySelector('.map'),el=$('world')){
  }
  let showScenery=false
  const effects=terrainAddons(T,scene,renderer,at,tree,flame,smoke,ground,light,rng)
+ const calm=matchMedia('(prefers-reduced-motion: reduce)')
+ let tourTimer
+ const emberGeometry=new T.BufferGeometry(),emberPositions=new T.BufferAttribute(new Float32Array(384*3),3)
+ emberGeometry.setAttribute('position',emberPositions)
+ const windAsh=new T.Points(emberGeometry,new T.PointsMaterial({color:0xffb44d,size:.095,transparent:true,opacity:.82,blending:T.AdditiveBlending,depthWrite:false}))
+ windAsh.frustumCulled=false
+ scene.add(windAsh)
+ function drift(t){
+  windAsh.visible=!!hot.length&&!overlay&&!split&&!calm.matches
+  if(!windAsh.visible)return
+  const count=Math.min(384,hot.length*12)
+  for(let k=0;k<count;k++){
+   const i=hot[Math.floor(k*hot.length/count)],a=(t*.48+rng(k,7))%1
+   const [u,v]=state.weather[land[i][4]],w=a*a*.16*opts.gust
+   const p=at(X(i),Y(i),.6+a*3)
+   emberPositions.setXYZ(k,p.x+u*w+.28*Math.sin(k+5*a),p.y,p.z+v*w+.28*Math.cos(k+4*a))
+  }
+  emberGeometry.setDrawRange(0,count);emberPositions.needsUpdate=true
+ }
  const addTruck=fleetParts(T),column=plume(T,scene)
  const trucks=D.units.map(([id])=>{
   let obj=new T.Group();scene.add(obj)
@@ -117,7 +136,7 @@ function createScene(host=document.querySelector('.map'),el=$('world')){
   camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(140).add(focus)
   camera.lookAt(focus);camera.updateProjectionMatrix();camera.updateMatrixWorld();dirty=true
  }
- function zoom(f){motion=0;transition=null;if(!f){yaw=.26;pitch=.57;magnify=1;focus.set(0,-1,0)}else magnify=Math.min(4,Math.max(.7,magnify*f));resize()}
+ function zoom(f){clearTimeout(tourTimer);motion=0;transition=null;if(!f){yaw=.26;pitch=.57;magnify=1;focus.set(0,-1,0)}else magnify=Math.min(4,Math.max(.7,magnify*f));resize()}
  function sync(s,k=0,kind=""){
   if(!enabled)return
   if(W!==host.clientWidth||H!==host.clientHeight)resize()
@@ -193,6 +212,7 @@ function createScene(host=document.querySelector('.map'),el=$('world')){
  function animate(now){
   requestAnimationFrame(animate)
   if(document.body.classList.contains("intro")||document.hidden||!enabled||!state||(!dirty&&now-last<32))return
+  const dt=Math.min(100,now-last)
   last=now;dirty=false
   const t=now*.001,frac=Math.min(1,(now-began)*parseInt($('speed').value)/1240)
   if(transition){
@@ -201,7 +221,7 @@ function createScene(host=document.querySelector('.map'),el=$('world')){
    focus.lerpVectors(transition.f,transition.to.f,a);resize();if(a===1)transition=null
   }else if(motion){
    const u=state.units[0],i=hot[Math.floor(hot.length*.72)]
-   if(motion===3||motion===6)yaw+=.003
+   if(!calm.matches&&(motion===3||motion===6))yaw+=dt*.0001
    if(motion===4&&u)focus.lerp(at(u.x,u.y,1),.08)
    if((motion===5||motion===6)&&i!==undefined)focus.lerp(at(X(i),Y(i),1),.06)
    resize()
@@ -267,11 +287,12 @@ function createScene(host=document.querySelector('.map'),el=$('world')){
    tag.hidden=Math.abs(p.x)>.97||Math.abs(p.y)>.96;tag.style.left=(p.x+1)*W/2+'px';tag.style.top=(1-p.y)*H/2+'px'
   })
   column(t,camera,glow.visible&&!split?glow.position.clone().add(new T.Vector3(0,-2,0)):null,10)
+  drift(t)
   effects(t,state.weather[0],overlay)
   renderer.render(scene,camera)
  }
  let drag,enabled=true
- el.onpointerdown=e=>{motion=0;transition=null;el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];$('tip').style.display='none'}
+ el.onpointerdown=e=>{clearTimeout(tourTimer);motion=0;transition=null;el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];$('tip').style.display='none'}
  el.onpointerup=el.onpointercancel=()=>drag=null
  el.onpointermove=e=>{
   if(!drag)return
@@ -286,6 +307,16 @@ function createScene(host=document.querySelector('.map'),el=$('world')){
  el.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))} 
  requestAnimationFrame(animate)
  function shot(n){
+  clearTimeout(tourTimer)
+  if(n===8){
+   const queue=[3,...(hot.length?[6]:[1]),state.units.length?4:1,2,0]
+   function advance(){
+    shot(queue.shift())
+    if(queue.length)tourTimer=setTimeout(advance,5000)
+   }
+   advance()
+   return
+  }
   if(n===7){if(split)single();extra='topo';layer=1;draw();n=2}
   else if(detail==='topo'){extra='';layer=0;draw()}
   motion=n>=3?n:0
@@ -297,6 +328,7 @@ function createScene(host=document.querySelector('.map'),el=$('world')){
    const i=hot[Math.floor(hot.length*.72)]
    to.f=at(X(i),Y(i),1);to.y=.7;to.m=2.65;to.p=n===6?.26:.41
   }
+  if(calm.matches){transition=null;match(to.y,to.p,to.m,to.f,nightMode);return}
   transition={time:performance.now(),y:yaw,p:pitch,m:magnify,f:focus.clone(),to}
  }
  function match(y,p,m,f,d){yaw=y;pitch=p;magnify=m;focus.copy(f);nightMode=d;resize()}

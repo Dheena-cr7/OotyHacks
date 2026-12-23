@@ -122,6 +122,17 @@ window.onresize=draw
 function show(title,html){if(demo&&!demo.paused)pauseDemo();seek(step);$('title').textContent=title;$('body').innerHTML=html;$('modal').showModal()}
 function table(rows){return '<table>'+rows.map((r,i)=>'<tr>'+r.map(v=>i?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table>'}
 function download(url,name){return '<a download href="'+url+'">'+name+' ↓</a>'}
+function explainRisk(){
+ const s=run[step],j=s.peak
+ if(!s.exposure.length)return show('Next 10 minutes','<p>No exposed unburned neighbours at this step.</p>')
+ const rows=[['Burning source','Wind toward target','Slope','Ignition chance']]
+ for(const [i,,p] of s.exposure){
+  const [u,v]=s.weather[land[i][4]],d=Math.hypot(X(j)-X(i),Y(j)-Y(i))
+  const wind=opts.gust*(u*(X(j)-X(i))+v*(Y(j)-Y(i)))/d
+  rows.push([cell(i),wind.toFixed(1)+' m/s',(Math.atan((land[j][0]-land[i][0])/(100*d))*180/Math.PI).toFixed(1)+'°',pct(p)])
+ }
+ show('Highest modelled risk · +10 min','<h2>'+cell(j)+' · '+pct(s.risk[j])+'</h2><p>Terrain fuel '+pct(land[j][1])+' · Base moisture '+pct(land[j][2])+' · Elevation '+Math.round(land[j][0])+' m</p>'+table(rows)+'<p>Positive wind blows toward the target. Positive slope means uphill spread. The model also uses temperature, humidity, distance and adjusted fuel and moisture.</p><p>Before suppression, the chance of ignition is one minus the product of all source failure probabilities. This assumes independent attempts. Simulation only.</p>')
+}
 function compare(){
  let end=runs.map(a=>a.at(-1)),max=Math.max(...end.map(s=>s.t),1),peak=Math.max(...end.map(s=>s.area),1),colors=['#74827f','#ed581d','#00876a']
  let rows=[['Strategy','Affected ha','Extinction min','Treated','Travel km'],...end.map((s,i)=>[names[i],s.area,s.active?'Unresolved':s.t*10,s.used,km(s.travel)])]

@@ -34,7 +34,9 @@ function simulate({key='Core',seed=7,start=D.start,count=6,mode=2,gust=1,rotatio
     edges.push([i,j,p])
    }
   }
-  history.push({fire:fire.slice(),risk,area,active:active.length,units:units.map(u=>({...u})),weather,t,travel:units.reduce((a,u)=>a+u.travel,0),used:units.reduce((a,u)=>a+u.used,0)})
+  const peak=risk.reduce((best,p,i)=>p>risk[best]?i:best,0)
+  const exposure=edges.filter(edge=>edge[1]===peak).sort((a,b)=>b[2]-a[2])
+  history.push({peak,exposure,fire:fire.slice(),risk,area,active:active.length,units:units.map(u=>({...u})),weather,t,travel:units.reduce((a,u)=>a+u.travel,0),used:units.reduce((a,u)=>a+u.used,0)})
   if(!active.length||t===144)break
   const score=new Float32Array(4096)
   for(let [i,j,p] of edges)score[i]+=p*(1+(prob&&t<6?prob[j][3]+prob[j][1]*(1-prob[j][1]):0))
